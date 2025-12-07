@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今天去哪里逛 - 广州景点抽卡</title>
+    <style>
+        /* 全局样式 - 岭南雅致浅色系 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", 宋体, "SimSun", sans-serif;
+        }
+        
+        body {
+            background-color: #f9f7f4; /* 岭南浅米底，温润雅致 */
+            color: #333;
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+        
+        /* 顶部标题 - 岭南雅棕渐变 */
+        .header {
+            background: linear-gradient(135deg, #8b7355, #a68a64);
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            position: relative;
+        }
+        
+        .header h1 {
+            color: #fff;
+            font-size: 24px;
+            font-weight: 500;
+            letter-spacing: 2px;
+        }
+        
+        .header p {
+            color: #f0ebe4;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        /* 主容器 */
+        .container {
+            width: 90%;
+            max-width: 600px;
+            margin: 30px auto;
+            padding-bottom: 50px;
+        }
+        
+        /* 抽卡区域 */
+        .draw-area {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .draw-area h2 {
+            color: #2d4059; /* 粤式蓝，岭南特色配色 */
+            font-size: 20px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        /* 已抽卡片记录 */
+        .drawn-record {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 10px 15px;
+            margin-bottom: 20px;
+            border: 1px solid #f0ebe4;
+            display: inline-block;
+            text-align: left;
+        }
+        
+        .drawn-record h4 {
+            color: #8b7355;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .drawn-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .drawn-tag {
+            background-color: #e8e6e1;
+            color: #2d4059;
+            font-size: 12px;
+            padding: 3px 10px;
+            border-radius: 15px;
+        }
+        
+        .draw-btn {
+            background-color: #2d4059;
+            color: #fff;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 30px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(45, 64, 89, 0.2);
+            margin-top: 10px;
+        }
+        
+        .draw-btn:disabled {
+            background-color: #d0cbc4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .draw-btn:hover:not(:disabled) {
+            background-color: #1f2d3d;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(45, 64, 89, 0.3);
+        }
+        
+        /* 卡片容器 - 岭南建筑风格圆角+浅边框 */
+        .card-container {
+            display: none; /* 默认隐藏 */
+            background-color: #fff;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+            border: 1px solid #f0ebe4;
+            overflow: hidden;
+            animation: cardShow 0.8s ease;
+        }
+        
+        @keyframes cardShow {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* 卡片头部 - 景点图片 */
+        .card-header {
+            height: 200px;
+            overflow: hidden;
+        }
+        
+        .card-header img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        
+        .card-container:hover .card-header img {
+            transform: scale(1.05);
+        }
+        
+        /* 卡片内容 */
+        .card-content {
+            padding: 25px;
+        }
+        
+        /* 景点名称+链接样式 */
+        .card-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #8b7355; /* 岭南雅棕 */
+            font-size: 22px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e8e6e1;
+        }
+        
+        .card-title-link {
+            color: #8b7355;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .card-title-link:hover {
+            color: #2d4059;
+            text-decoration: underline;
+        }
+        
+        .link-icon {
+            font-size: 16px;
+            color: #a68a64;
+        }
+        
+        .card-info {
+            margin-bottom: 15px;
+        }
+        
+        .card-info label {
+            font-weight: 500;
+            color: #2d4059;
+            font-size: 15px;
+        }
+        
+        .card-info p {
+            color: #555;
+            font-size: 14px;
+            margin-top: 5px;
+            line-height: 1.7;
+        }
+        
+        /* 下载按钮 */
+        .download-area {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e8e6e1;
+        }
+        
+        .download-btn {
+            background-color: #e8e6e1;
+            color: #2d4059;
+            border: 1px solid #d0cbc4;
+            padding: 8px 25px;
+            border-radius: 20px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            margin: 0 auto;
+        }
+        
+        .download-btn:hover {
+            background-color: #2d4059;
+            color: #fff;
+            border-color: #2d4059;
+        }
+        
+        /* 岭南文化小贴士 */
+        .tips {
+            background-color: #fff8e8;
+            border-left: 4px solid #8b7355;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .tips h4 {
+            color: #8b7355;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+        
+        .tips p {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        /* 底部 */
+        .footer {
+            background-color: #e8e6e1;
+            color: #2d4059;
+            text-align: center;
+            padding: 18px 0;
+            font-size: 13px;
+            border-top: 1px solid #d0cbc4;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+        }
+        
+        /* 加载动画 */
+        .loading {
+            display: none;
+            margin: 20px auto;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e8e6e1;
+            border-top: 4px solid #2d4059;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 抽完提示 */
+        .all-drawn-tip {
+            color: #8b7355;
+            font-size: 16px;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff8e8;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        /* 下载提示 */
+        .download-tip {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(45, 64, 89, 0.9);
+            color: #fff;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 15px;
+            display: none;
+            z-index: 999;
+        }
+
+        /* 截图专用容器 */
+        .card-screenshot-wrapper {
+            display: none; /* 默认隐藏，仅截图时使用 */
+        }
+    </style>
+    <!-- 引入html2canvas库，用于将DOM转为图片 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+    <!-- 顶部标题 -->
+    <div class="header">
+        <h1>今天去哪里逛</h1>
+        <p>广州景点 × 岭南文化 抽卡指南</p>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 抽卡区域 -->
+        <div class="draw-area">
+            <h2>点击抽卡，解锁你的广州游玩地！</h2>
+            
+            <!-- 已抽卡片记录 -->
+            <div class="drawn-record">
+                <h4>已抽景点：</h4>
+                <div class="drawn-tags" id="drawn-tags">
+                    <!-- 已抽标签会动态添加这里 -->
+                </div>
+            </div>
+            
+            <button class="draw-btn" id="draw-btn" onclick="drawCard()">开始抽卡</button>
+            <div class="loading" id="loading"></div>
+            <!-- 重置按钮 -->
+            <button class="draw-btn" style="margin-left:10px;padding:12px 20px;font-size:15px;"
+                onclick="resetDraw()">重置抽卡</button>
+            
+            <!-- 抽完所有卡片提示 -->
+            <div class="all-drawn-tip" id="all-drawn-tip">
+                🎉 所有景点都抽完啦！你已经解锁了全部广州游玩地～
+            </div>
+        </div>
+
+        <!-- 景点卡片 -->
+        <div class="card-container" id="card-container">
+            <!-- 卡片头部（图片） -->
+            <div class="card-header">
+                <img id="card-img" src="" alt="景点图片">
+            </div>
+            <!-- 卡片内容 -->
+            <div class="card-content">
+                <!-- 景点名称+链接 -->
+                <div class="card-title-wrap" id="card-title-wrap">
+                    <a href="" id="card-title-link" class="card-title-link" target="_blank"></a>
+                    <span class="link-icon">🔗</span>
+                </div>
+                
+                <div class="card-info">
+                    <label>📍 景点地址</label>
+                    <p id="card-address">景点地址</p>
+                </div>
+                
+                <div class="card-info">
+                    <label>📝 景点简介</label>
+                    <p id="card-intro">景点简介</p>
+                </div>
+                
+                <div class="card-info">
+                    <label>🏮 岭南文化背景</label>
+                    <p id="card-culture">文化背景</p>
+                </div>
+
+                <!-- 岭南文化小贴士 -->
+                <div class="tips">
+                    <h4>✨ 岭南游玩小贴士</h4>
+                    <p id="card-tips">游玩小贴士</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部 -->
+    <div class="footer">
+        <p>广州岭南文化游玩指南 | 初一学生专属H5</p>
+    </div>
+
+    <script>
+        // 广州景点数据（融合岭南文化+官方网址）
+        const scenicSpots = [
+            {
+                title: "陈家祠",
+                url: "https://www.gzcjc.com.cn/MYwebsite/rc/my_index.htm",
+                img: "https://www.gzcjc.com.cn/MYwebsite//MY/shuffling/1683708362642/1683708362642.jpg",
+                address: "广州市荔湾区中山七路恩龙里34号",
+                intro: "陈家祠又称陈氏书院，是广东规模最大、装饰最华丽的传统岭南祠堂建筑，建于清光绪年间，现为广东民间工艺博物馆。",
+                culture: "陈家祠汇集了岭南地区最精湛的砖雕、木雕、石雕、灰塑、陶塑、铜铁铸和彩绘等装饰工艺，被誉为“岭南建筑艺术明珠”，是广府文化的核心代表。",
+                tips: "建议游玩1-2小时，仔细欣赏各类岭南雕刻工艺，门口有粤语讲解服务，更能感受岭南文化细节。"
+            },
+            {
+                title: "永庆坊",
+                url: "https://wglj.gz.gov.cn/ztmb/gzhyn/ajjq/4a/content/post_8930795.html",
+                img: "http://www.lw.gov.cn/img/0/921/921038/9052456.png",
+                address: "广州市荔湾区恩宁路99号",
+                intro: "永庆坊是广州旧城微改造的代表项目，保留了岭南骑楼、西关大屋等传统建筑，又融入现代文创、特色小店。",
+                culture: "永庆坊位于西关老城区，西关是广府文化的发源地之一，这里保留了粤剧、榄雕、广彩等非遗技艺体验店，是传统与现代融合的岭南文化街区。",
+                tips: "可以体验粤剧脸谱绘制、广彩DIY，傍晚逛骑楼街，感受老广州的西关风情，适合拍照打卡。"
+            },
+            {
+                title: "广州塔",
+                url: "https://www.cantontower.com/",
+                img: "https://www.gz.gov.cn/gzlyjg/lytj/201812/9d0a783e8b85430694200adb4550acef/images/9e4427ecd89a42a18da67d253561a107.png",
+                address: "广州市海珠区阅江西路222号",
+                intro: "广州塔又称“小蛮腰”，高600米，是中国第一、世界第三高的电视塔，是广州的现代地标。",
+                culture: "广州塔的设计融合了岭南文化中的“纤纤细腰”审美，塔身线条柔美，体现了岭南文化兼容并包的特点，是传统岭南美学与现代建筑的结合。",
+                tips: "建议傍晚登塔，既能看白天的城市风光，又能欣赏广州夜景，塔下的珠江边可以体验岭南特色的夜游珠江。"
+            },
+            {
+                title: "沙湾古镇",
+                url: "http://www.shawanguzhen.com/lyzn/",
+                img: "http://www.shawanguzhen.com/guzhen/doc/CN/Note/2011/2011121617342900002/0553d09a-acc0-2568-3832-8d72d34b5977.jpg",
+                address: "广州市番禺区沙湾大巷涌路10号",
+                intro: "沙湾古镇是有着800多年历史的岭南水乡古镇，保留了大量明清时期的岭南建筑，是广府文化的重要聚集地。",
+                culture: "沙湾古镇是广东音乐的发源地，保留了飘色、醒狮、鳌鱼舞等岭南民俗活动，姜撞奶、双皮奶等岭南特色甜品也起源于此。",
+                tips: "一定要尝沙湾特色的双皮奶，体验广东音乐演奏，逢年过节还能看到岭南特色的飘色巡游。"
+            },
+            {
+                title: "北京路步行街",
+                url: "http://www.beijinglu.yuexiu.gov.cn/",
+                img: "http://www.beijinglu.yuexiu.gov.cn/data/cms/category/ggtb_bjl/root1540893648111757.jpg",
+                address: "广州市越秀区北京路",
+                intro: "北京路是广州历史最悠久的商业步行街，拥有千年古道遗址，集购物、美食、文化于一体。",
+                culture: "北京路地处广州老城区中心，保留了南越王宫署遗址、大佛寺等历史建筑，是岭南商业文化的代表，在这里能吃到最地道的广式小吃。",
+                tips: "可以逛老字号店铺（如莲香楼、陶陶居），品尝肠粉、牛杂、鱼皮等岭南小吃，参观千年古道遗址了解广州历史。"
+            },
+            {
+                title: "越秀公园",
+                url: "https://lyylj.gz.gov.cn/kpyd/lnyywh/content/post_10366864.html",
+                img: "http://lyylj.gz.gov.cn/img/1/1465/1465809/10366864.png",
+                address: "广州市越秀区解放北路960号",
+                intro: "越秀公园是广州最大的综合性公园，拥有五羊石像、镇海楼等标志性建筑，是广州的“城市绿肺”。",
+                culture: "五羊石像是广州“羊城”别称的来源，承载着岭南先民的传说，镇海楼是岭南明清建筑的代表，见证了广州的历史变迁。",
+                tips: "登上镇海楼（广州博物馆）了解广州历史，在五羊石像前打卡，感受“羊城”的文化起源，适合休闲散步。"
+            }
+        ];
+
+        // 已抽取的景点索引数组
+        let drawnIndexes = [];
+        // 获取DOM元素
+        const drawBtn = document.getElementById("draw-btn");
+        const drawnTags = document.getElementById("drawn-tags");
+        const allDrawnTip = document.getElementById("all-drawn-tip");
+        const downloadTip = document.getElementById("download-tip");
+        const cardContainer = document.getElementById("card-container");
+
+        // 抽卡功能（防重复）
+        function drawCard() {
+            // 检查是否所有景点都已抽取
+            if (drawnIndexes.length >= scenicSpots.length) {
+                allDrawnTip.style.display = "block";
+                drawBtn.disabled = true;
+                return;
+            }
+
+            // 显示加载动画，隐藏卡片
+            document.getElementById("loading").style.display = "block";
+            cardContainer.style.display = "none";
+            allDrawnTip.style.display = "none";
+            
+            // 模拟抽卡加载过程
+            setTimeout(() => {
+                // 筛选未抽取的景点索引
+                const undrawnIndexes = [];
+                for (let i = 0; i < scenicSpots.length; i++) {
+                    if (!drawnIndexes.includes(i)) {
+                        undrawnIndexes.push(i);
+                    }
+                }
+
+                // 随机选择一个未抽取的景点
+                const randomIndex = undrawnIndexes[Math.floor(Math.random() * undrawnIndexes.length)];
+                const spot = scenicSpots[randomIndex];
+                
+                // 记录已抽取的索引
+                drawnIndexes.push(randomIndex);
+                
+                // 更新已抽标签显示
+                addDrawnTag(spot.title);
+                
+                // 禁用按钮（如果抽完所有）
+                if (drawnIndexes.length >= scenicSpots.length) {
+                    drawBtn.disabled = true;
+                    allDrawnTip.style.display = "block";
+                }
+                
+                // 填充卡片内容（含链接）
+                document.getElementById("card-title-link").href = spot.url;
+                document.getElementById("card-title-link").textContent = spot.title;
+                document.getElementById("card-img").src = spot.img;
+                document.getElementById("card-img").alt = spot.title;
+                document.getElementById("card-address").textContent = spot.address;
+                document.getElementById("card-intro").textContent = spot.intro;
+                document.getElementById("card-culture").textContent = spot.culture;
+                document.getElementById("card-tips").textContent = spot.tips;
+                
+                // 隐藏加载动画，显示卡片
+                document.getElementById("loading").style.display = "none";
+                cardContainer.style.display = "block";
+                
+                // 滚动到卡片位置
+                cardContainer.scrollIntoView({ behavior: "smooth" });
+            }, 1500);
+        }
+
+        // 添加已抽标签
+        function addDrawnTag(title) {
+            const tag = document.createElement("span");
+            tag.className = "drawn-tag";
+            tag.textContent = title;
+            drawnTags.appendChild(tag);
+        }
+
+        // 重置抽卡功能
+        function resetDraw() {
+            drawnIndexes = []; // 清空已抽索引
+            drawnTags.innerHTML = ""; // 清空已抽标签
+            drawBtn.disabled = false; // 启用抽卡按钮
+            allDrawnTip.style.display = "none"; // 隐藏抽完提示
+            document.getElementById("card-container").style.display = "none"; // 隐藏卡片
+        }
+    </script>
+</body>
+</html>
